@@ -12,6 +12,7 @@ import html
 import os
 import re
 import sys
+import threading
 from pathlib import Path
 
 import streamlit as st
@@ -60,21 +61,36 @@ def t(key: str):
 
 # ---------------------------------------------------------------- backend
 @st.cache_resource(show_spinner=False)
-def embedded_pipeline():
-    """Load once per server and share between visitors: the models are read-only."""
-    sys.path.insert(0, str(ROOT / "src"))  # the medibot package, without installing it
-    os.environ.setdefault("MEDIBOT_CONFIG", str(ROOT / "configs" / "cloud.yaml"))
-    from medibot.config import get_settings
-    from medibot.deploy import prepare_knowledge_base
-    from medibot.factory import build_chain
+def _shared() -> dict:
+    """One per server, shared by every visitor: the models are read-only.
 
-    settings = get_settings()
-    with st.status(t("preparing"), expanded=True) as box:
-        prepare_knowledge_base(settings, progress=box.write)
-        box.write(t("loading_models"))
-        chain = build_chain(settings)
-        box.update(label=t("ready"), state="complete", expanded=False)
-    return chain, settings
+    Nothing is drawn in here: Streamlit replays what a cached function draws to every
+    later visitor, so the first-start progress is drawn by `embedded_pipeline` instead.
+    """
+    return {"lock": threading.Lock(), "chain": None, "settings": None}
+
+
+def embedded_pipeline():
+    shared = _shared()
+    if shared["chain"] is None:
+        with shared["lock"]:  # a second visitor during the first start waits for it
+            if shared["chain"] is None:
+                sys.path.insert(0, str(ROOT / "src"))  # the medibot package, without installing it
+                os.environ.setdefault("MEDIBOT_CONFIG", str(ROOT / "configs" / "cloud.yaml"))
+                from medibot.config import get_settings
+                from medibot.deploy import prepare_knowledge_base
+                from medibot.factory import build_chain
+
+                settings = get_settings()
+                with st.status(t("preparing"), expanded=True) as box:
+                    line = box.empty()  # one line, replaced at each step
+                    prepare_knowledge_base(settings, progress=line.write)
+                    line.write(t("loading_models"))
+                    chain = build_chain(settings)
+                    line.empty()
+                    box.update(label=t("ready"), state="complete", expanded=False)
+                shared["settings"], shared["chain"] = settings, chain
+    return shared["chain"], shared["settings"]
 
 
 def get_backend():
