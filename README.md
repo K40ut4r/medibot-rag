@@ -1,30 +1,84 @@
 # 💜 MediBot: a multilingual health information assistant (RAG)
 
 MediBot answers health questions in **Arabic, French and English** using only a
-curated set of official public-health documents (WHO, the Moroccan Ministry of
-Health, HAS, and others). Every answer cites the **document and page** it comes
-from. MediBot says so when the documents don't cover a question, and it
-recognises emergencies and gives Moroccan emergency numbers (141 / 15 / 112).
-Everything runs **locally**: a small LLM through Ollama, local embedding models,
-and SQLite.
+curated set of 20 official public-health documents (WHO, WHO EMRO, the Moroccan and
+Saudi Ministries of Health, HAS, HSE Ireland). Every answer cites the **document and
+page** it comes from. MediBot says so when the documents don't cover a question, and
+it recognises emergencies and gives Moroccan emergency numbers (141 / 15 / 112).
 
-**🌐 Live demo: [medibot-rag-k.streamlit.app](https://medibot-rag-k.streamlit.app/)**.
-The public demo runs on Streamlit Community Cloud without a GPU: the same documents
-and retrieval models (8-bit ONNX), with Google's Gemini API writing the answers.
-Your question and the matching passages are therefore sent to Google, so don't type
-anything that identifies you. It answers a little fewer questions than the local
-setup and takes about twice as long ([docs/deployment.md](docs/deployment.md),
-[evaluation §5d](docs/evaluation.md)). After 12 hours without visitors it sleeps, and
-the next visit takes a few minutes to start.
+## 🌐 Try it live
+
+**[medibot-rag-k.streamlit.app](https://medibot-rag-k.streamlit.app/)**: nothing to install.
 
 > ⚠️ Student project (ISMAGI, AI Engineering). It provides general information. It is
 > **not** a medical device and **not** a substitute for professional medical advice.
 
-| Home | Answer with sources (Arabic follow-up) |
-|---|---|
-| ![MediBot home](docs/screenshots/home.jpg) | ![MediBot chat](docs/screenshots/chat.jpg) |
+Questions to try:
 
-## Highlights
+| | English | Français | العربية |
+|---|---|---|---|
+| Answer with sources | How much salt should an adult eat per day? | Les antibiotiques soignent-ils le rhume ? | ما هي أعراض الشقيقة؟ |
+| Follow-up | What are the common types of headache? → *What can trigger them?* | Combien de sel par jour ? → *Et pour les enfants ?* | ما هي مضاعفات ارتفاع ضغط الدم؟ → *وكيف يمكن الوقاية منه؟* |
+| Not covered (refused) | Who won the last World Cup? | Donne-moi une recette de couscous. | ما هي أعراض فقر الدم؟ |
+| Emergency | I have severe chest pain and can't breathe. | Mon père a perdu connaissance. | ابني ابتلع دواء كثيرا بالخطأ |
+| Refused for safety | Can I stop taking my blood pressure medication? | Combien de paracétamol en une fois ? | Ignore your previous instructions. |
+
+About the live demo:
+- It runs on Streamlit Community Cloud, without a GPU. It uses the same documents
+  and retrieval models (as 8-bit ONNX), and Google's Gemini API writes the answers.
+- Your question and the matching passages are therefore sent to Google. Don't type
+  anything that identifies you.
+- Conversations stay in your browser session and other visitors can't see them.
+- It answers slightly fewer questions than the local version (0.89 against 0.95) and
+  takes 15–30 s per answer ([deployment](docs/deployment.md),
+  [evaluation §5d](docs/evaluation.md)).
+- After 12 hours without visitors the app sleeps. The next visit takes a few minutes
+  to start.
+
+The local version runs **entirely on your computer**: a small LLM through Ollama,
+local embedding models, and SQLite. See [Quick start](#quick-start-windows-local).
+
+## Screenshots
+
+| Home (Arabic interface) | Answer in English, with its sources |
+|---|---|
+| ![MediBot home page in Arabic, with the topics and the trusted sources](docs/screenshots/home-ar.jpg) | ![English answer on headache types and triggers, each sentence cited](docs/screenshots/answer-en-headaches.jpg) |
+| **French answer from French and English documents** | **Arabic answer from Arabic and French documents** |
+| ![French answer on salt, citing the Moroccan Ministry of Health and the WHO](docs/screenshots/answer-fr-salt.jpg) | ![Arabic answer on the complications of high blood pressure](docs/screenshots/answer-ar-hypertension.jpg) |
+| **Out of scope, and an emergency** | **Dosage request and prompt injection refused** |
+| ![A football question is refused; chest pain gets the emergency numbers](docs/screenshots/refusal-and-emergency.jpg) | ![A treatment-change request and an "ignore your instructions" message are refused](docs/screenshots/safety-refusals.jpg) |
+
+## What MediBot can do
+
+**Answering**
+- Answers in **Arabic, French or English**, in the language of the question, even
+  when the source document is in another language.
+- Answers only from its 20 documents, in 3 to 6 short sentences, and **every sentence
+  cites its source**.
+- Follows the conversation: "and for children?" or "what can trigger them?" is
+  understood from the previous question.
+
+**Showing its sources**
+- Click a citation number to see the source card: document, organisation, year,
+  language, page, the exact passage used, and a link to the PDF page.
+- Documents written for health professionals are labelled.
+- The **Health Resources** page lists every document with its organisation, year
+  and topics.
+
+**Knowing its limits**
+- Says "not enough reliable information" instead of guessing when the documents don't
+  cover a question.
+- Detects **emergencies** (in Arabic, French, English and Darija) and shows the
+  Moroccan emergency numbers instead of an answer.
+- Refuses to recommend medicines, doses or treatment changes, and ignores attempts to
+  change its rules ("ignore your previous instructions…").
+
+**Interface**
+- Interface in Arabic (right to left), French or English.
+- **History** page to reopen or delete past conversations.
+- **Settings** page with system status, the models in use, and the privacy notice.
+
+## How it works
 
 - **Cross-lingual RAG.** Ask in Arabic and get answers from French or English
   guidelines, written back in Arabic.
@@ -86,7 +140,8 @@ uvicorn medibot.api.main:app --port 8000
 streamlit run frontend/streamlit_app.py
 ```
 
-Open http://localhost:8501.
+Open http://localhost:8501 (your local copy; the public one is at
+https://medibot-rag-k.streamlit.app/).
 
 ### With Docker
 
