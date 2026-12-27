@@ -22,6 +22,8 @@ from backend import BackendError, EmbeddedBackend, HttpBackend
 from i18n import LANGUAGES, T
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:  # the medibot package without installing it (Streamlit Cloud)
+    sys.path.insert(0, str(ROOT / "src"))
 try:  # Streamlit secrets (Community Cloud settings, or .streamlit/secrets.toml) -> environment variables
     for _name, _value in st.secrets.items():
         if isinstance(_value, str | int | float | bool):
@@ -75,7 +77,6 @@ def embedded_pipeline():
     if shared["chain"] is None:
         with shared["lock"]:  # a second visitor during the first start waits for it
             if shared["chain"] is None:
-                sys.path.insert(0, str(ROOT / "src"))  # the medibot package, without installing it
                 os.environ.setdefault("MEDIBOT_CONFIG", str(ROOT / "configs" / "cloud.yaml"))
                 from medibot.config import get_settings
                 from medibot.deploy import prepare_knowledge_base

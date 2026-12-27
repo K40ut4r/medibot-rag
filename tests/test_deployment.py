@@ -160,3 +160,11 @@ def test_rebuild_pairs_passages_with_vectors_by_text_and_drops_mismatches(tmp_pa
     rebuilt = faiss.read_index(str(S.paths.index_dir / "index.faiss"))
     assert np.array_equal(rebuilt.reconstruct_n(0, 2), vectors[[0, 2]])
     assert deploy.prepare_knowledge_base(S, source=source) == {"status": "ready"}
+
+
+def test_the_app_finds_medibot_without_it_being_installed():
+    """Streamlit Cloud does not install the package: src/ must be on the path before any medibot import."""
+    lines = (Path(__file__).resolve().parents[1] / "frontend" / "streamlit_app.py").read_text(encoding="utf-8").splitlines()
+    path_line = next(i for i, line in enumerate(lines) if line.startswith("    sys.path.insert(0, str(ROOT / \"src\"))"))
+    imports = [i for i, line in enumerate(lines) if "from medibot" in line or "import medibot" in line]
+    assert imports and path_line < min(imports)
