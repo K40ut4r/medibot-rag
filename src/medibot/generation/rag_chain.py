@@ -41,9 +41,9 @@ from medibot.safety.response_guard import check_input, refusal_message, validate
 from medibot.schemas import Answer, Citation, Passage
 
 ERROR_MESSAGE = {
-    "en": "MediBot's language model is not available right now. Please check that Ollama is running and try again.",
-    "fr": "Le modèle de langage de MediBot n'est pas disponible. Vérifiez qu'Ollama est lancé puis réessayez.",
-    "ar": "النموذج اللغوي لـ MediBot غير متاح حاليا. تأكد من تشغيل Ollama ثم حاول مرة أخرى.",
+    "en": "MediBot's language model is not available right now. Please try again in a minute.",
+    "fr": "Le modèle de langage de MediBot n'est pas disponible pour le moment. Réessayez dans une minute.",
+    "ar": "النموذج اللغوي لـ MediBot غير متاح حاليا. يرجى المحاولة بعد دقيقة.",
 }
 
 

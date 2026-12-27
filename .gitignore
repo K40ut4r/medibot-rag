@@ -39,3 +39,6 @@ reports/*.jsonl
 Thumbs.db
 *.log
 .env
+
+# Streamlit secrets (API keys)
+.streamlit/secrets.toml

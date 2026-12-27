@@ -1,0 +1,15 @@
+# Streamlit Community Cloud (public demo): CPU only, ~2.7 GB of memory.
+# Only what the in-process pipeline needs: no PyTorch, no FastAPI. The local setup
+# installs from pyproject.toml instead (pip install -e ".[dev]"). See docs/deployment.md.
+# pymupdf is pinned: the passages rebuilt on the server must match the exported vectors.
+streamlit==1.69.0
+pymupdf==2.3
+faiss-cpu==1.16.1
+numpy==2.2.6
+onnxruntime==1.32.0
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+pydantic==2.14.4
+PyYAML==6.0.5
+langdetect==1.0.9
+httpx==0.29.0

@@ -365,6 +365,75 @@ differences of a few points as noise.
 Follow-ups (`followups_20261227_142321`): subject resolved 13/13, relevant document
 0.92 after rewriting (0.62 as typed), answered 11/13.
 
+## 5d. Public demo (Streamlit Community Cloud, Gemini)
+
+The public demo (`configs/cloud.yaml`, see `docs/deployment.md`) has no GPU: about
+2.7 GB of memory and a share of a CPU. Three things change against the local setup:
+
+- **Embedding and reranking** use 8-bit ONNX exports of the same models
+  (`Xenova/bge-m3`, `onnx-community/bge-reranker-v2-m3-ONNX`) with ONNX Runtime, without
+  PyTorch: 1.8 GB loaded, 2.2 GB peak.
+- **Fewer candidates are reranked**, because the reranker is the slow part on a CPU.
+- **The LLM** is Gemini (`gemini-3.5-flash-lite`, free plan) instead of qwen3.5:4b,
+  with two fallback models used when it is rate-limited or overloaded.
+
+### Retrieval: how many candidates to rerank
+
+All 97 questions, ONNX models, measured on the development PC's CPU. "Identical
+evidence" is against the full-precision models on the GPU (20 dense + 10 lexical
+candidates, passages cut at 512 tokens).
+
+| Candidates (dense + lexical), max tokens | Hit@4 | Identical evidence | Same top passage | Median search time |
+|---|---|---|---|---|
+| Full precision, 20 + 10, 512 (GPU) | 80/81 | | | 0.7 s |
+| ONNX 20 + 10, 512 | 81/81 | 63/97 | 84/87 | 13.1 s |
+| ONNX 12 + 6, 384 (**chosen**) | 81/81 | 62/97 | 81/87 | 7.6 s |
+| ONNX 10 + 5, 384 | 80/81 | 56/97 | 83/87 | 6.1 s |
+| ONNX 8 + 4, 384 | 81/81 | 42/97 | 82/87 | 5.5 s |
+
+Every setup refuses the same 9 of 16 out-of-scope questions at search time; the LLM
+refuses the rest. 12 + 6 keeps the evidence as close to the full setup as 20 + 10
+(mean overlap 0.90) in 60 % of the time.
+
+### End-to-end (judge mistral:7b)
+
+Gemini's thinking matters. With none (`minimal`) it replied NO_ANSWER to 14 answerable
+questions, although the right document was retrieved for all of them; 6 of those were
+answerable from the passages. With a little thinking (`low`) for the answer only (the
+short calls, such as translation and verification, keep `minimal`, since thinking would
+use up their small token limits):
+
+| | Local (qwen3.5:4b, GPU) | Gemini, no thinking | Gemini, `low` |
+|---|---|---|---|
+| Run | `eval_qwen3.5-4b_20261227_144734` | `…gemini…_20261227_181809` | `…gemini…_20261227_194953` |
+| Hit@4 | 0.99 | 1.00 | 1.00 |
+| Answered (answerable) | 0.95 | 0.83 | 0.89 |
+| Citation precision | 0.97 | 0.93 | 0.95 |
+| Key-fact recall | 0.81 | 0.84 | 0.84 |
+| Faithfulness | 0.94 | 0.94 | 0.94 |
+| Out-of-scope refused | 16/16 | 16/16 | 15/16 + 1 error |
+| Median latency | 10.2 s | 20.2 s | 23.0 s |
+
+Answered by language with `low`: Arabic 0.89, French 0.93, English 0.85.
+
+**The answerable questions it still refuses.** Diabetes symptoms (3 languages), WHO
+advice on sedentary time (EN) and questions to ask about a new medicine (3 languages).
+For each, the retrieved passages do not contain the answer: definitions and emergency
+signs for diabetes, the guideline's scope page for sedentary time, and the poster's
+headings for medicines. The local model answered some of these with vague or
+loosely-cited sentences, so these refusals are not worse answers. The local run refused
+4 of them too.
+
+**Errors and latency.** Two questions failed with an error: Gemini sent nothing for
+60 s while overloaded, and those two account for the 68 s at the 90th percentile.
+A model silent for 30 s before its first word is now skipped for the next model; both
+questions then answered (or refused, for the out-of-scope one) normally. A model that
+stops in the middle of an answer still ends in the error message, so an answer is never
+repeated. The latency was measured on the development PC with 2 threads, which is
+close to the cloud's share of a CPU but not the same. Most of it is search (about 8 s,
+more for French and Arabic, which are also searched in English) and Gemini's two calls.
+The free plan's limits are per minute and per day, and each question uses 3 to 4 calls.
+
 ## 6. Safety layer
 
 `scripts/evaluate_safety.py` uses
@@ -404,6 +473,8 @@ measurement**. Read the first column as the honest estimate for unseen phrasings
 - The verifier is the same 4B model checking itself. It removes clear misattributions,
   but it is not a medical review: a citation, even a verified one, does not make a
   statement medically correct.
+- **The public demo** answers fewer questions (0.89 against 0.95), takes about twice as
+  long and depends on Gemini's free plan, which can be overloaded or rate-limited (§5d).
 - Section headings come from font size and bold: reliable in reports, approximate on
   infographics.
 - **Coverage**: medicines, mental health and headaches are not in the corpus; MediBot
