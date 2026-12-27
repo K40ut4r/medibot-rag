@@ -6,6 +6,8 @@ Saudi Ministries of Health, HAS, HSE Ireland). Every answer cites the **document
 page** it comes from. MediBot says so when the documents don't cover a question, and
 it recognises emergencies and gives Moroccan emergency numbers (141 / 15 / 112).
 
+![MediBot home page: the assistant greets you, with the question box and the topics to explore](docs/screenshots/home-en.jpg)
+
 ## 🌐 Try it live
 
 **[medibot-rag-k.streamlit.app](https://medibot-rag-k.streamlit.app/)**: nothing to install.
