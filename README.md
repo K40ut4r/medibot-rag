@@ -68,7 +68,7 @@ pip install -e ".[dev]"
 # 2. language model
 ollama pull qwen3.5:4b
 
-# 3. documents + index (downloads 11 PDFs; 3 HAS PDFs must be added by hand, see data/sources.yaml)
+# 3. documents + index (downloads the 20 PDFs from the publishers' sites)
 python scripts/download_corpus.py
 python scripts/build_index.py
 

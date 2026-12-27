@@ -7,8 +7,8 @@
 #
 # The PDFs themselves are NOT committed (see .gitignore): a PDF being online does
 # not mean we may redistribute it. `python scripts/download_corpus.py` fetches
-# every document that has a `url` into data/raw/. Documents without a url were
-# obtained manually and must be placed in data/raw/ by hand.
+# every document from its `url` (every document has one: the official publisher's copy)
+# into data/raw/.
 #
 # Fields
 #   id         stable identifier, used in citations and in the evaluation set
@@ -169,7 +169,7 @@ documents:
     language: fr
     topics: [diabetes]
     audience: professional
-    url: null
+    url: https://has-sante.fr/upload/docs/application/pdf/2025-07/parcours_de_soins_du_patient_adulte_vivant_avec_un_diabete_de_type_2_-_guide_2025-07-15_16-42-8_797.pdf
     licence: "HAS; reuse conditions per has-sante.fr. Not redistributed."
 
   - id: has-obesity-pathway
@@ -180,7 +180,7 @@ documents:
     language: en
     topics: [obesity, nutrition, physical_activity]
     audience: professional
-    url: null
+    url: https://has-sante.fr/upload/docs/application/pdf/2023-03/summary_has_care_pathway_guide_overweight_and_obesity_in_adults.pdf
     licence: "HAS; reuse conditions per has-sante.fr. Not redistributed."
 
   - id: has-asthma-followup
@@ -191,7 +191,7 @@ documents:
     language: en
     topics: [asthma, respiratory]
     audience: professional
-    url: null
+    url: https://www.has-sante.fr/upload/docs/application/pdf/asthma_follow-up_guidelines.pdf
     licence: "HAS; reuse conditions per has-sante.fr. Not redistributed."
 
   # --- v2.3: headaches, antibiotics, medicines (added 2026-12-27) ------------

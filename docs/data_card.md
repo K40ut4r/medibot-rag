@@ -79,5 +79,5 @@ so Arabic questions on the topic are answered from the EN/FR editions.
 - The corpus is a snapshot. Guidelines change, so check the publication year in
   the manifest.
 - **Licences:** the PDFs are **not redistributed** in this repository.
-  `scripts/download_corpus.py` fetches them from the publishers. Three HAS documents
-  must be added by hand (see the manifest).
+  `scripts/download_corpus.py` fetches all 20 from the publishers' own sites. The public demo
+  does the same on its first start (`docs/deployment.md`).
