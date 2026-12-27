@@ -1,5 +1,7 @@
 # Public deployment (Streamlit Community Cloud)
 
+Live at **https://medibot-rag-k.streamlit.app/** (deployed from `main`).
+
 The local setup (FastAPI + Streamlit, models on the GPU, Ollama) cannot run on Streamlit
 Community Cloud: an app there gets **no GPU, at most ~2.7 GB of memory and up to 2 shared CPU
 cores**, and only one process. The public demo therefore runs a variant of the same pipeline:
