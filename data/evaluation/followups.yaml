@@ -1,0 +1,98 @@
+# Follow-up questions: does MediBot remember what the conversation is about?
+#
+# Each conversation is asked turn by turn through the real pipeline (memory included).
+# Every turn after the first only makes sense with the context ("and for children?").
+#
+# resolves      words of which at least one must appear in the rewritten search question:
+#               proof that "it" / "for children" was resolved to the right subject
+#               (any language: the rewriter keeps the user's language)
+# relevant_docs documents that answer the follow-up (retrieval hit = one of them retrieved)
+
+conversations:
+  - id: salt-children-en
+    turns:
+      - {question: "How much salt should an adult eat per day at most?"}
+      - question: "And what about children?"
+        resolves: [salt, sodium]
+        relevant_docs: [who-healthy-diet]
+
+  - id: salt-children-ar
+    turns:
+      - {question: "ما هي الكمية القصوى من الملح الموصى بها يوميا للبالغين؟"}
+      - question: "وبالنسبة للأطفال؟"
+        resolves: [ملح, الملح, صوديوم, salt]
+        relevant_docs: [who-healthy-diet]
+
+  - id: activity-children-en
+    turns:
+      - {question: "How much physical activity should adults do each week?"}
+      - question: "What about children and teenagers?"
+        resolves: [activity, exercise, active]
+        relevant_docs: [who-physical-activity, emro-healthy-diet]
+
+  - id: activity-children-fr
+    turns:
+      - {question: "Combien d'activité physique un adulte devrait-il faire par semaine ?"}
+      - question: "Et pour les enfants ?"
+        resolves: [activité, sport, exercice]
+        relevant_docs: [who-physical-activity, emro-healthy-diet]
+
+  - id: hypertension-prevent-en
+    turns:
+      - {question: "What are the symptoms of high blood pressure?"}
+      - question: "How can I prevent it?"
+        resolves: [blood pressure, hypertension]
+        relevant_docs: [sa-hypertension, sa-hypertension-ar, ma-hta-complications, ma-risque-cv, who-healthy-diet]
+
+  - id: hypertension-prevent-fr
+    turns:
+      - {question: "Quels sont les facteurs de risque de l'hypertension artérielle ?"}
+      - question: "Et comment la prévenir ?"
+        resolves: [hypertension, tension]
+        relevant_docs: [ma-hta-complications, ma-risque-cv, sa-hypertension, sa-hypertension-ar, who-healthy-diet]
+
+  - id: hypertension-complications-ar
+    turns:
+      - {question: "ما هي أعراض ارتفاع ضغط الدم؟"}
+      - question: "وما هي مضاعفاته؟"
+        resolves: [ضغط, hypertension]
+        relevant_docs: [sa-hypertension, sa-hypertension-ar, ma-hta-complications]
+
+  - id: diabetes-symptoms-fr
+    turns:
+      - {question: "Qu'est-ce que le diabète de type 2 ?"}
+      - question: "Quels sont ses symptômes ?"
+        resolves: [diabète, diabete]
+        relevant_docs: [ma-nutrition-guide, has-diabete-parcours, hse-diabetes-eating-ar, hse-diabetes-prevention, sa-type2-diabetes]
+
+  - id: diabetes-prevention-ar
+    turns:
+      - {question: "ما هي أعراض السكري؟"}
+      - question: "وكيف يمكن الوقاية منه؟"
+        resolves: [السكري, سكري, diabetes]
+        relevant_docs: [hse-diabetes-prevention, sa-type2-diabetes, has-diabete-parcours, ma-nutrition-guide]
+
+  - id: obesity-risks-en
+    turns:
+      - {question: "How is obesity defined with the body mass index?"}
+      - question: "What health problems can it cause?"
+        resolves: [obesity, overweight, weight, BMI]
+        relevant_docs: [has-obesity-pathway, ma-nutrition-guide, ma-risque-cv]
+
+  - id: sugar-then-salt-fr
+    # the follow-up changes subject but keeps the frame ("how much per day")
+    turns:
+      - {question: "Quelle quantité de sucres libres faut-il limiter par jour ?"}
+      - question: "Et pour le sel ?"
+        resolves: [sel]
+        relevant_docs: [who-healthy-diet, ma-nutrition-guide, ma-risque-cv]
+
+  - id: diabetes-three-turns-en
+    turns:
+      - {question: "What is type 2 diabetes?"}
+      - question: "What are its risk factors?"
+        resolves: [diabetes]
+        relevant_docs: [sa-type2-diabetes, hse-diabetes-prevention, has-diabete-parcours, emro-healthy-diet, ma-nutrition-guide]
+      - question: "And how can I reduce them?"
+        resolves: [diabetes]
+        relevant_docs: [hse-diabetes-prevention, sa-type2-diabetes, has-diabete-parcours, ma-nutrition-guide]
