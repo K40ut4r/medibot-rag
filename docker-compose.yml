@@ -1,0 +1,41 @@
+# Run on the host first:  ollama serve   and   ollama pull qwen3.5:4b
+# Build the index once:   docker compose run --rm api sh -c "python scripts/download_corpus.py && python scripts/build_index.py"
+# Then:                    docker compose up
+services:
+  api:
+    build: .
+    image: medibot:2.0
+    environment:
+      MEDIBOT__LLM__BASE_URL: http://host.docker.internal:11434
+      MEDIBOT__PATHS__DATABASE: /app/data/db/medibot.db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/raw:/app/data/raw            # source PDFs (not in the image)
+      - ./artifacts:/app/artifacts          # FAISS index
+      - ./data/processed:/app/data/processed
+      - medibot-db:/app/data/db             # conversation history
+      - hf-models:/models                   # downloaded embedding/reranker models
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+  ui:
+    image: medibot:2.0
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      MEDIBOT_API_URL: http://api:8000
+    command: streamlit run frontend/streamlit_app.py --server.address 0.0.0.0 --server.port 8501 --browser.gatherUsageStats false
+    ports:
+      - "8501:8501"
+
+volumes:
+  medibot-db:
+  hf-models:

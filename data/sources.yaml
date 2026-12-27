@@ -1,0 +1,266 @@
+# MediBot knowledge base: the curated source documents.
+#
+# Scope (v2): general health education for the public, focused on chronic
+# diseases and prevention: diabetes, hypertension and heart health, nutrition,
+# physical activity and asthma. v2.3 adds headaches and migraine, antibiotics
+# and antimicrobial resistance, and using medicines safely.
+#
+# The PDFs themselves are NOT committed (see .gitignore): a PDF being online does
+# not mean we may redistribute it. `python scripts/download_corpus.py` fetches
+# every document that has a `url` into data/raw/. Documents without a url were
+# obtained manually and must be placed in data/raw/ by hand.
+#
+# Fields
+#   id         stable identifier, used in citations and in the evaluation set
+#   file       file name in data/raw/
+#   title      title as printed on the document
+#   publisher  organisation that published it
+#   year       publication (or last revision) year
+#   language   fr | en | ar
+#   topics     subjects covered, used for filtering and analysis
+#   audience   public | professional
+#   url        official download link
+#   licence    reuse conditions as stated by the publisher
+#
+#   text_fixes optional per-document extraction fixes (see medibot/ingestion/cleaner.py)
+#
+# `pages` and `sha256` are added by the download/ingestion scripts, not by hand.
+
+documents:
+  # --- Morocco: Ministère de la Santé et de la Protection Sociale -------------
+  - id: ma-hta-complications
+    file: ma_hta_prevention_complications_2020.pdf
+    title: "La prévention des complications chez les patients souffrant d'hypertension artérielle"
+    publisher: Ministère de la Santé et de la Protection Sociale (Maroc)
+    year: 2020
+    language: fr
+    topics: [hypertension, cardiovascular]
+    audience: professional  # "manuel d'éducation destiné aux professionnels de soins"
+    url: "https://www.sante.gov.ma/Documents/2023/03/HTA%20et%20pr%C3%A9vention%20des%20complications%20VF%20janv%202020.pdf"
+    licence: "Public government publication; reuse conditions not stated. Not redistributed."
+
+  - id: ma-risque-cv
+    file: ma_guide_risque_cardiovasculaire_2019.pdf
+    title: "Guide d'évaluation et de prise en charge du risque cardiovasculaire"
+    publisher: Ministère de la Santé et de la Protection Sociale (Maroc)
+    year: 2019
+    language: fr
+    topics: [cardiovascular, hypertension, diabetes]
+    audience: professional
+    url: "https://www.sante.gov.ma/Documents/2023/03/Guide%20risque%20cardiovasculaire%20VF%20%20AZ%2008%20juillet%202019.pdf"
+    licence: "Public government publication; reuse conditions not stated. Not redistributed."
+
+  - id: ma-nutrition-guide
+    file: ma_guide_nutrition_2012.pdf
+    title: "Guide de nutrition à l'usage des professionnels de santé"
+    publisher: Ministère de la Santé et de la Protection Sociale (Maroc)
+    year: 2012
+    language: fr
+    topics: [nutrition, diabetes, hypertension]
+    audience: professional
+    url: "https://www.sante.gov.ma/Publications/Guides-Manuels/Documents/GUIDE-M-P.pdf"
+    licence: "Public government publication; reuse conditions not stated. Not redistributed."
+
+  # --- World Health Organization ---------------------------------------------
+  - id: who-healthy-diet
+    file: who_healthy_diet_fact_sheet_394.pdf
+    title: "Healthy diet — Fact sheet N°394"
+    publisher: World Health Organization
+    year: 2018
+    language: en
+    topics: [nutrition, prevention]
+    audience: public
+    url: "https://cdn.who.int/media/docs/default-source/healthy-diet/healthy-diet-fact-sheet-394.pdf?sfvrsn=69f1f9a1_2&download=true"
+    licence: "WHO; see WHO copyright and licensing (generally CC BY-NC-SA 3.0 IGO). Not redistributed."
+
+  - id: who-physical-activity
+    file: who_physical_activity_at_a_glance_2020.pdf
+    title: "WHO guidelines on physical activity and sedentary behaviour: at a glance"
+    publisher: World Health Organization
+    year: 2020
+    language: en
+    topics: [physical_activity, prevention]
+    audience: public
+    url: "https://iris.who.int/server/api/core/bitstreams/f3885485-e7eb-4504-8026-edd9bb53a6ee/content"
+    licence: "CC BY-NC-SA 3.0 IGO. Not redistributed."
+
+  - id: emro-healthy-diet
+    file: emro_promoting_healthy_diet_2011.pdf
+    title: "Promoting a healthy diet for the WHO Eastern Mediterranean Region"
+    publisher: WHO Regional Office for the Eastern Mediterranean
+    year: 2011
+    language: en
+    topics: [nutrition, prevention, diabetes, hypertension]
+    audience: public
+    url: "https://applications.emro.who.int/dsaf/emropub_2011_1274.pdf"
+    licence: "WHO EMRO; see WHO copyright and licensing. Not redistributed."
+
+  # --- Saudi Arabia: Ministry of Health awareness platform -------------------
+  - id: sa-type2-diabetes
+    file: sa_moh_type2_diabetes.pdf
+    title: "Type 2 Diabetes"
+    publisher: Ministry of Health (Saudi Arabia)
+    year: null
+    language: en
+    topics: [diabetes]
+    audience: public
+    url: "https://moh.gov.sa/en/awarenessplateform/ChronicDisease/Documents/Type2-Diabetes.pdf"
+    licence: "Public awareness material; reuse conditions not stated. Not redistributed."
+
+  - id: sa-hypertension-ar
+    file: sa_moh_hypertension_ar.pdf
+    title: "ارتفاع ضغط الدم"
+    publisher: Ministry of Health (Saudi Arabia)
+    year: null
+    language: ar
+    topics: [hypertension]
+    audience: public
+    url: "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Documents/%D8%A7%D8%B1%D8%AA%D9%81%D8%A7%D8%B9%20%D8%B6%D8%BA%D8%B7%20%D8%A7%D9%84%D8%AF%D9%85.pdf"
+    licence: "Public awareness material; reuse conditions not stated. Not redistributed."
+
+  - id: sa-hypertension
+    file: sa_moh_hypertension.pdf
+    title: "Hypertension"
+    publisher: Ministry of Health (Saudi Arabia)
+    year: null
+    language: ar
+    topics: [hypertension]
+    audience: public
+    url: "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Documents/Hypertension.pdf"
+    licence: "Public awareness material; reuse conditions not stated. Not redistributed."
+    # Infographic: text extraction scrambles the numbers ("more than grams of 5 salt").
+    # Rewritten as the page image reads, one risk factor per sentence.
+    corrections:
+      - page: 7
+        find: "زيادة الوزن تناول اكثر من\nجرامات من 5\nالاملاح يوميًا\nعدم ممارسة\nالرياضة\nالتدخين\nالنوم المضطرب65 العمر أكثر من\nالتاريخ العائلي للإصابة\nبإرتفاع ضغط الدم\nتناول الكافيين اكثر\nمن الحد المسموح\nعوامل خطر قد تزيد\nفرصة الإصابة\nبارتفاع ضغط الدم:"
+        section: "عوامل خطر قد تزيد فرصة الإصابة بارتفاع ضغط الدم"
+        replace: "زيادة الوزن. تناول أكثر من 5 جرامات من الأملاح يوميًا. عدم ممارسة الرياضة. التدخين. النوم المضطرب. العمر أكثر من 65 سنة. التاريخ العائلي للإصابة بارتفاع ضغط الدم. تناول الكافيين أكثر من الحد المسموح."
+
+  # --- Ireland: Health Service Executive -------------------------------------
+  - id: hse-diabetes-eating-ar
+    file: hse_type2_diabetes_healthy_eating_ar.pdf
+    title: "التغذية الصحية لمرضى السكري من النوع الثاني"
+    publisher: Health Service Executive (Ireland)
+    year: null
+    language: ar
+    topics: [diabetes, nutrition]
+    audience: public
+    url: "https://assets.hse.ie/media/documents/Arabic_Type_2_Diabetes_Healthy_Eating.pdf"
+    text_fixes: [reverse_rtl_lines]  # PDF stores Arabic lines in visual (reversed) word order
+    licence: "HSE patient information; reuse conditions not stated. Not redistributed."
+
+  - id: hse-diabetes-prevention
+    file: hse_diabetes_prevention_guide_2024.pdf
+    title: "Diabetes Prevention: A Guide to Healthy Living"
+    publisher: Health Service Executive (Ireland)
+    year: 2024
+    language: en
+    topics: [diabetes, prevention, nutrition, physical_activity]
+    audience: public
+    url: "https://www2.hse.ie/documents/3949/Diabetes_Prevention_A_Guide_to_Healthy_Living_-2024_FINAL.pdf"
+    licence: "HSE patient information; reuse conditions not stated. Not redistributed."
+
+  # --- France: Haute Autorité de Santé (kept from MediBot v1) ----------------
+  - id: has-diabete-parcours
+    file: parcours_de_soins_du_patient_adulte_vivant_avec_un_diabete.pdf
+    title: "Parcours de soins du patient adulte vivant avec un diabète de type 2"
+    publisher: Haute Autorité de Santé (France)
+    year: 2025
+    language: fr
+    topics: [diabetes]
+    audience: professional
+    url: null
+    licence: "HAS; reuse conditions per has-sante.fr. Not redistributed."
+
+  - id: has-obesity-pathway
+    file: summary_has_care_pathway_guide_overweight_and_obesity_in_adults.pdf
+    title: "Care pathway guide: overweight and obesity in adults (summary)"
+    publisher: Haute Autorité de Santé (France)
+    year: 2023
+    language: en
+    topics: [obesity, nutrition, physical_activity]
+    audience: professional
+    url: null
+    licence: "HAS; reuse conditions per has-sante.fr. Not redistributed."
+
+  - id: has-asthma-followup
+    file: "asthma_follow-up_guidelines (1).pdf"
+    title: "Follow-up of asthmatic adults and adolescents (guidelines)"
+    publisher: ANAES / Haute Autorité de Santé (France)
+    year: 2004
+    language: en
+    topics: [asthma, respiratory]
+    audience: professional
+    url: null
+    licence: "HAS; reuse conditions per has-sante.fr. Not redistributed."
+
+  # --- v2.3: headaches, antibiotics, medicines (added 2026-12-27) ------------
+  - id: sa-headaches
+    file: sa_moh_headaches.pdf
+    title: "Headaches"
+    publisher: Ministry of Health (Saudi Arabia)
+    year: 2019  # PDF creation date; no date printed
+    language: en
+    topics: [headache]
+    audience: public
+    url: "https://www.moh.gov.sa/en/awarenessplateform/VariousTopics/Documents/Headaches.pdf"
+    licence: "Public awareness material; reuse conditions not stated. Not redistributed."
+
+  - id: sa-migraine
+    file: sa_moh_migraine.pdf
+    title: "Migraine"
+    publisher: Ministry of Health (Saudi Arabia)
+    year: 2019  # PDF creation date; no date printed
+    language: en
+    topics: [headache, migraine]
+    audience: public
+    url: "https://www.moh.gov.sa/en/awarenessplateform/VariousTopics/Documents/Migraine.pdf"
+    licence: "Public awareness material; reuse conditions not stated. Not redistributed."
+
+  - id: emro-amr-explained
+    file: emro_amr_explained_en.pdf
+    title: "Antimicrobial resistance explained"
+    publisher: WHO Regional Office for the Eastern Mediterranean
+    year: 2023
+    language: en
+    topics: [antibiotics, antimicrobial_resistance, medicines]
+    audience: public
+    url: "https://www.emro.who.int/images/stories/drug-resistance/Antimicrobial-resistance-explained.pdf"
+    licence: "WHO material; no licence printed on the leaflet. Not redistributed."
+
+  - id: emro-amr-explained-fr
+    file: emro_amr_explained_fr.pdf
+    title: "La résistance aux antimicrobiens expliquée"
+    publisher: WHO Regional Office for the Eastern Mediterranean
+    year: 2023
+    language: fr
+    topics: [antibiotics, antimicrobial_resistance, medicines]
+    audience: public
+    url: "https://www.emro.who.int/images/stories/drug-resistance/waaw2023/Antimicrobial-resistance-explained-French.pdf"
+    licence: "WHO material; no licence printed on the leaflet. Not redistributed."
+  # The Arabic edition (Antimicrobial-resistance-explained-ar.pdf) was downloaded but is
+  # NOT indexed: its font maps ligatures in reverse ("امليكروبات" for "الميكروبات",
+  # "عىل" for "على") and moves the figures, which cannot be repaired safely after
+  # extraction. Arabic questions are answered from the EN/FR editions above.
+
+  - id: hse-treat-rti
+    file: hse_treat_rti_leaflet.pdf
+    title: "Treat your Respiratory Tract Infection"
+    publisher: Health Service Executive (Ireland)
+    year: 2025
+    language: en
+    topics: [antibiotics, respiratory, self_care]
+    audience: public
+    url: "https://assets.hse.ie/media/documents/Treat_your_Respiratory_Tract_Infection_leaflet.pdf"
+    licence: "HSE patient leaflet; reuse conditions not stated. Not redistributed."
+
+  - id: who-5-moments-medication
+    file: who_5_moments_medication_safety.pdf
+    title: "5 Moments for Medication Safety"
+    publisher: World Health Organization
+    year: 2019
+    language: en
+    topics: [medicines, medication_safety]
+    audience: public
+    url: "https://knowledgehub.health.gov.za/system/files/elibdownloads/2023-04/5%2520moments%2520for%2520medication%2520safety_Infographics.pdf"
+    licence: "CC BY-NC-SA 3.0 IGO (WHO/HIS/SDS/2019.6). Copy hosted by the South African National Department of Health. Not redistributed."

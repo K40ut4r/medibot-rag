@@ -1,26 +1,41 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
+*.egg-info/
+.venv/
 venv/
 env/
-ENV/
+.conda/
+.pytest_cache/
+.ruff_cache/
 
-# Data (ne pas versionner les PDFs et la base)
+# Source PDFs are not redistributed: run scripts/download_corpus.py
 data/raw/*.pdf
-data/faiss_index/
+data/raw/*.PDF
 
-# IDE
+# Generated artifacts (rebuild with scripts/build_index.py)
+data/processed/
+artifacts/
+data/faiss_index/
+data/chroma_db/
+mlruns/
+
+# Local user data: conversation history stays on this machine
+data/*.db
+data/*.db-journal
+
+# Evaluation runs (keep the summarised results in docs/evaluation.md)
+reports/*.json
+reports/*.jsonl
+
+# Office lock files
+~$*
+
+# IDE / OS
 .vscode/
 .idea/
 *.swp
-*.swo
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Logs
 *.log
+.env

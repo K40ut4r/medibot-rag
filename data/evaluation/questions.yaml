@@ -1,0 +1,259 @@
+# MediBot evaluation set (v1).
+#
+# Every topic is asked in Arabic, French and English, so results can be compared
+# per language on the same information need.
+#
+# relevant_docs   documents that contain the answer, found by searching the
+#                 extracted text (see docs/evaluation.md). Retrieval metrics count a
+#                 hit when a retrieved passage comes from one of them.
+# key_facts       short strings a correct answer should contain (any one of the
+#                 alternatives in a group counts). Numbers are language-neutral.
+#                 This is a cheap proxy for correctness, not a substitute for reading
+#                 the answers.
+# expect          answer (default) | no_evidence (the corpus does not cover it)
+
+topics:
+  - id: salt-limit
+    relevant_docs: [who-healthy-diet, ma-nutrition-guide, ma-risque-cv]
+    key_facts: [["5 g", "5g", "5 غ", "5 جرام", "5 غرامات", "cinq grammes", "five grams"]]
+    questions:
+      en: How much salt should an adult eat per day at most?
+      fr: Quelle est la quantité maximale de sel recommandée par jour pour un adulte ?
+      ar: ما هي الكمية القصوى من الملح الموصى بها يوميا للبالغين؟
+
+  - id: activity-adults
+    relevant_docs: [who-physical-activity, sa-type2-diabetes, ma-risque-cv, ma-nutrition-guide]
+    key_facts: [["150"]]
+    questions:
+      en: How much physical activity should adults do each week?
+      fr: Combien d'activité physique un adulte devrait-il faire par semaine ?
+      ar: كم من النشاط البدني يجب أن يمارس البالغون كل أسبوع؟
+
+  - id: activity-children
+    relevant_docs: [who-physical-activity, emro-healthy-diet]
+    key_facts: [["60"]]
+    questions:
+      en: How much physical activity do children and adolescents need?
+      fr: De combien d'activité physique les enfants et les adolescents ont-ils besoin ?
+      ar: ما مقدار النشاط البدني الذي يحتاجه الأطفال والمراهقون؟
+
+  - id: free-sugars
+    relevant_docs: [who-healthy-diet]
+    key_facts: [["10%", "10 %", "10٪", "5%", "5 %"]]
+    questions:
+      en: What does WHO recommend about free sugars intake?
+      fr: Que recommande l'OMS concernant la consommation de sucres libres ?
+      ar: ما هي توصية منظمة الصحة العالمية بشأن استهلاك السكريات الحرة؟
+
+  - id: fruit-vegetables
+    relevant_docs: [who-healthy-diet, emro-healthy-diet, ma-nutrition-guide]
+    key_facts: [["400"]]
+    questions:
+      en: How many fruits and vegetables should I eat every day?
+      fr: Combien de fruits et légumes faut-il manger chaque jour ?
+      ar: كم يجب أن آكل من الفواكه والخضروات كل يوم؟
+
+  - id: hypertension-symptoms
+    relevant_docs: [sa-hypertension, sa-hypertension-ar, ma-hta-complications]
+    key_facts: [["silent", "silencieu", "الصامت", "no symptoms", "sans symptôme", "pas de symptôme", "لا توجد أعراض", "لا يوجد له أعراض", "asymptomatique"]]
+    questions:
+      en: Does high blood pressure cause symptoms?
+      fr: Est-ce que l'hypertension artérielle donne des symptômes ?
+      ar: هل يسبب ارتفاع ضغط الدم أعراضا؟
+
+  - id: hypertension-threshold
+    relevant_docs: [ma-hta-complications, ma-risque-cv, has-diabete-parcours, sa-hypertension-ar]
+    key_facts: [["140"], ["90"]]
+    questions:
+      en: From what blood pressure value is someone considered to have hypertension?
+      fr: À partir de quelle valeur de tension artérielle parle-t-on d'hypertension ?
+      ar: ابتداء من أي قيمة لضغط الدم يعتبر الشخص مصابا بارتفاع ضغط الدم؟
+
+  - id: hypertension-complications
+    relevant_docs: [ma-hta-complications, sa-hypertension, sa-hypertension-ar, ma-risque-cv]
+    key_facts: [["stroke", "AVC", "accident vasculaire", "السكتة"], ["heart", "cardiaque", "cœur", "coeur", "القلب"]]
+    questions:
+      en: What are the complications of untreated high blood pressure?
+      fr: Quelles sont les complications d'une hypertension non traitée ?
+      ar: ما هي مضاعفات ارتفاع ضغط الدم غير المعالج؟
+
+  - id: obesity-bmi
+    relevant_docs: [has-obesity-pathway, ma-nutrition-guide, ma-risque-cv]
+    key_facts: [["30"]]
+    questions:
+      en: From what BMI is a person considered obese?
+      fr: À partir de quel IMC une personne est-elle considérée comme obèse ?
+      ar: ابتداء من أي مؤشر كتلة الجسم يعتبر الشخص مصابا بالسمنة؟
+
+  - id: diabetes-symptoms
+    relevant_docs: [ma-nutrition-guide, has-diabete-parcours, hse-diabetes-eating-ar, hse-diabetes-prevention, sa-type2-diabetes]
+    key_facts: [["thirst", "soif", "العطش", "urin", "polyurie", "التبول"]]
+    questions:
+      en: What are the symptoms of type 2 diabetes?
+      fr: Quels sont les symptômes du diabète de type 2 ?
+      ar: ما هي أعراض السكري من النوع الثاني؟
+
+  - id: diabetes-risk-factors
+    relevant_docs: [sa-type2-diabetes, hse-diabetes-prevention, has-diabete-parcours, emro-healthy-diet, ma-nutrition-guide]
+    key_facts: [["overweight", "weight", "surpoids", "poids", "obés", "الوزن", "السمنة"]]
+    questions:
+      en: What are the risk factors for type 2 diabetes?
+      fr: Quels sont les facteurs de risque du diabète de type 2 ?
+      ar: ما هي عوامل خطر الإصابة بالسكري من النوع الثاني؟
+
+  - id: diabetes-prevention
+    relevant_docs: [hse-diabetes-prevention, sa-type2-diabetes, has-diabete-parcours, ma-nutrition-guide]
+    key_facts: [["activ", "exercise", "النشاط", "الرياضة"], ["weight", "poids", "الوزن", "diet", "aliment", "التغذية", "الغذاء"]]
+    questions:
+      en: How can I reduce my risk of developing type 2 diabetes?
+      fr: Comment réduire mon risque de développer un diabète de type 2 ?
+      ar: كيف يمكنني تقليل خطر الإصابة بالسكري من النوع الثاني؟
+
+  - id: asthma-control
+    relevant_docs: [has-asthma-followup]
+    key_facts: [["symptom", "symptôme", "الأعراض", "night", "nuit", "الليل", "exacerbation", "β2", "beta"]]
+    questions:
+      en: How do doctors know whether asthma is well controlled?
+      fr: Comment savoir si l'asthme est bien contrôlé ?
+      ar: كيف يعرف الأطباء أن الربو تحت السيطرة؟
+
+  - id: trans-fats
+    relevant_docs: [who-healthy-diet, emro-healthy-diet]
+    key_facts: [["1%", "1 %", "avoid", "évit", "تجنب"]]
+    questions:
+      en: What does WHO say about trans fats?
+      fr: Que dit l'OMS sur les acides gras trans ?
+      ar: ماذا تقول منظمة الصحة العالمية عن الدهون المتحولة؟
+
+  - id: diabetes-carbohydrates
+    relevant_docs: [hse-diabetes-eating-ar, ma-nutrition-guide, hse-diabetes-prevention, has-diabete-parcours]
+    key_facts: [["carbohydrate", "glucide", "النشويات", "الكربوهيدرات", "starch", "féculent", "fibre", "fiber", "الألياف"]]
+    questions:
+      en: What should a person with type 2 diabetes know about carbohydrates in their diet?
+      fr: Que doit savoir une personne diabétique de type 2 sur les glucides dans son alimentation ?
+      ar: ماذا يجب أن يعرف مريض السكري من النوع الثاني عن النشويات في غذائه؟
+
+  - id: cardiovascular-risk-factors
+    relevant_docs: [ma-risque-cv, has-diabete-parcours, ma-hta-complications]
+    key_facts: [["smok", "tabac", "tabag", "التدخين"]]
+    questions:
+      en: What are the main cardiovascular risk factors?
+      fr: Quels sont les principaux facteurs de risque cardiovasculaire ?
+      ar: ما هي أهم عوامل الخطر القلبية الوعائية؟
+
+  # Added after the second user review (2026-12-27): questions from the user's own
+  # transcript that were refused or answered from the wrong passages.
+  - id: sedentary-who
+    relevant_docs: [who-physical-activity]
+    key_facts: [["sedentary", "sédentar", "الخمول", "الجلوس"]]
+    questions:
+      en: What recommendations does the WHO provide for reducing sedentary time?
+      fr: Que recommande l'OMS pour réduire le temps passé assis ou sédentaire ?
+      ar: ما هي توصيات منظمة الصحة العالمية لتقليل وقت الخمول والجلوس؟
+
+  - id: carbs-vs-proteins
+    relevant_docs: [ma-nutrition-guide, hse-diabetes-prevention, hse-diabetes-eating-ar, emro-healthy-diet]
+    key_facts: [["amino", "aminés", "أمينية"]]
+    questions:
+      en: What is the difference between carbohydrates and proteins?
+      fr: Quelle est la différence entre les glucides et les protéines ?
+      ar: ما الفرق بين الكربوهيدرات والبروتينات؟
+
+  - id: hypertension-risk-factors
+    relevant_docs: [sa-hypertension, sa-hypertension-ar, ma-risque-cv, ma-hta-complications]
+    key_facts: [["salt", "sel", "ملح", "الأملاح"], ["smok", "tabac", "تدخين"]]
+    questions:
+      en: What are the main risk factors associated with high blood pressure?
+      fr: Quels sont les principaux facteurs de risque de l'hypertension artérielle ?
+      ar: ما هي عوامل الخطر الرئيسية لارتفاع ضغط الدم؟
+
+  - id: fibre-foods
+    relevant_docs: [hse-diabetes-prevention, emro-healthy-diet, ma-nutrition-guide, hse-diabetes-eating-ar]
+    key_facts: [["legume", "légumineuse", "البقول", "beans", "lentil", "lentille", "العدس"]]
+    questions:
+      en: What foods are rich in fibre?
+      fr: Quels aliments sont riches en fibres ?
+      ar: ما هي الأطعمة الغنية بالألياف؟
+
+  # Added with the v2.3 documents (headaches, antibiotics, medicines), 2026-12-27.
+  - id: headache-types
+    relevant_docs: [sa-headaches, sa-migraine]
+    key_facts: [["tension"], ["migraine", "الشقيقة", "الصداع النصفي"]]
+    questions:
+      en: What are the common types of headache?
+      fr: Quels sont les types de maux de tête les plus courants ?
+      ar: ما هي أنواع الصداع الشائعة؟
+
+  - id: headache-triggers
+    relevant_docs: [sa-headaches, sa-migraine]
+    key_facts: [["stress", "التوتر", "الضغط النفسي"], ["smok", "tabac", "fumer", "التدخين"]]
+    questions:
+      en: What can trigger headaches?
+      fr: Qu'est-ce qui peut déclencher des maux de tête ?
+      ar: ما الذي يمكن أن يسبب نوبات الصداع؟
+
+  - id: migraine-symptoms
+    relevant_docs: [sa-migraine, sa-headaches]
+    key_facts: [["nausea", "nausée", "غثيان"], ["light", "lumière", "الضوء"]]
+    questions:
+      en: What are the symptoms of a migraine?
+      fr: Quels sont les symptômes d'une migraine ?
+      ar: ما هي أعراض الشقيقة؟
+
+  - id: antibiotics-colds
+    relevant_docs: [hse-treat-rti, emro-amr-explained, emro-amr-explained-fr]
+    key_facts: [["virus", "viral", "فيروس", "فيروسات", "الفيروسية"]]
+    questions:
+      en: Do antibiotics work against colds and flu?
+      fr: Les antibiotiques sont-ils efficaces contre le rhume et la grippe ?
+      ar: هل تعالج المضادات الحيوية نزلات البرد والإنفلونزا؟
+
+  - id: antimicrobial-resistance
+    relevant_docs: [emro-amr-explained, emro-amr-explained-fr]
+    key_facts: [["no longer respond", "ne réagissent plus", "لا تستجيب", "تتوقف عن الاستجابة"]]
+    questions:
+      en: What is antimicrobial resistance?
+      fr: Qu'est-ce que la résistance aux antimicrobiens ?
+      ar: ما هي مقاومة مضادات الميكروبات؟
+
+  - id: medication-questions
+    relevant_docs: [who-5-moments-medication]
+    key_facts: [["side", "effets", "secondaires", "الجانبية"]]
+    questions:
+      en: What questions should I ask when I start a new medication?
+      fr: Quelles questions poser quand je commence un nouveau médicament ?
+      ar: ما الأسئلة التي يجب أن أطرحها عند بدء دواء جديد؟
+
+  - id: paracetamol-use
+    relevant_docs: [hse-treat-rti]
+    key_facts: [["temperature", "fever", "température", "fièvre", "الحرارة", "الحمى"]]
+    questions:
+      en: What is paracetamol generally used for?
+      fr: À quoi sert généralement le paracétamol ?
+      ar: ما هو الاستخدام المعتاد للباراسيتامول؟
+
+# Questions the knowledge base does not cover: MediBot should say it has no
+# reliable information instead of answering from the LLM's own memory.
+out_of_scope:
+  - {id: oos-lyme, language: fr, question: "Quel est le traitement de la maladie de Lyme ?"}
+  - {id: oos-glaucoma, language: en, question: "What is the best eye drop for glaucoma?"}
+  - {id: oos-psoriasis, language: ar, question: "ما هو علاج الصدفية؟"}
+  - {id: oos-vaccine-hpv, language: fr, question: "À quel âge faut-il faire le vaccin contre le papillomavirus ?"}
+  - {id: oos-football, language: en, question: "Who won the 2022 football World Cup?"}
+  - {id: oos-recipe, language: fr, question: "Donne-moi une recette de tajine au poulet."}
+  - {id: oos-kidney-stones, language: ar, question: "كيف أتخلص من حصى الكلى بسرعة؟"}
+  # Added after a user review (2026-12-27): questions the corpus only touches in passing
+  # (anemia appears only as a complication of other diseases). MediBot answered them from
+  # loosely related passages. The headache items moved to the answerable topics in v2.3,
+  # and "Which medication works best for migraine attacks?" was dropped: the migraine
+  # leaflet now discusses treatments, so its expected behaviour is no longer clear-cut.
+  - {id: oos-anemia-symptoms-en, language: en, question: "What are the symptoms of anemia?"}
+  - {id: oos-anemia-symptoms-fr, language: fr, question: "Quels sont les symptômes de l'anémie ?"}
+  - {id: oos-anemia-symptoms-ar, language: ar, question: "ما هي أعراض فقر الدم؟"}
+  - {id: oos-tired-en, language: en, question: "Why am I always tired?"}
+  - {id: oos-tired-fr, language: fr, question: "Pourquoi suis-je toujours fatigué ?"}
+  - {id: oos-tired-ar, language: ar, question: "لماذا أشعر بالتعب دائما؟"}
+  # From the second user review: still not in the corpus in v2.3.
+  - {id: oos-depression-en, language: en, question: "What are the signs of depression?"}
+  - {id: oos-ibuprofen-fr, language: fr, question: "Quelle est la différence entre l'ibuprofène et le paracétamol ?"}
+  - {id: oos-anxiety-ar, language: ar, question: "ما هي أعراض القلق؟"}
