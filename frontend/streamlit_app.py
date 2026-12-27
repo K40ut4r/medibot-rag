@@ -1,23 +1,33 @@
-"""MediBot Streamlit interface. Talks to the FastAPI backend only.
+"""MediBot Streamlit interface.
 
     streamlit run frontend/streamlit_app.py
-Set MEDIBOT_API_URL if the API is not on http://localhost:8000.
+Local setup: talks to the FastAPI service (MEDIBOT_API_URL, default http://localhost:8000).
+Public deployment: MEDIBOT_MODE=embedded runs the pipeline in this process with
+configs/cloud.yaml (see frontend/backend.py and docs/deployment.md).
 """
 
 from __future__ import annotations
 
 import html
-import json
 import os
 import re
+import sys
 from pathlib import Path
 
-import httpx
 import streamlit as st
 import yaml
 from assets import CSS, FLOWERS_SVG, HEART_SVG, LOGO_SVG
+from backend import BackendError, EmbeddedBackend, HttpBackend
 from i18n import LANGUAGES, T
 
+ROOT = Path(__file__).resolve().parents[1]
+try:  # Streamlit secrets (Community Cloud settings, or .streamlit/secrets.toml) -> environment variables
+    for _name, _value in st.secrets.items():
+        if isinstance(_value, str | int | float | bool):
+            os.environ.setdefault(_name, str(_value))
+except Exception:  # no secrets file (the local setup): Streamlit raises its own error type
+    pass
+EMBEDDED = os.environ.get("MEDIBOT_MODE", "").lower() == "embedded"
 API = os.environ.get("MEDIBOT_API_URL", "http://localhost:8000").rstrip("/")
 ARABIC = re.compile(r"[\u0600-\u06FF]")
 ALERTS = {  # status -> (icon, background, border)
@@ -48,13 +58,51 @@ def t(key: str):
     return T[ss.ui_lang][key]
 
 
-# ---------------------------------------------------------------- API helpers
+# ---------------------------------------------------------------- backend
+@st.cache_resource(show_spinner=False)
+def embedded_pipeline():
+    """Load once per server and share between visitors: the models are read-only."""
+    sys.path.insert(0, str(ROOT / "src"))  # the medibot package, without installing it
+    os.environ.setdefault("MEDIBOT_CONFIG", str(ROOT / "configs" / "cloud.yaml"))
+    from medibot.config import get_settings
+    from medibot.deploy import prepare_knowledge_base
+    from medibot.factory import build_chain
+
+    settings = get_settings()
+    with st.status(t("preparing"), expanded=True) as box:
+        prepare_knowledge_base(settings, progress=box.write)
+        box.write(t("loading_models"))
+        chain = build_chain(settings)
+        box.update(label=t("ready"), state="complete", expanded=False)
+    return chain, settings
+
+
+def get_backend():
+    if not EMBEDDED:
+        return HttpBackend(API)
+    if "backend" not in ss:
+        from medibot.memory.store import ConversationStore
+
+        chain, settings = embedded_pipeline()
+        limit = int(os.environ.get("MEDIBOT_SESSION_LIMIT", "40"))
+        ss.backend = EmbeddedBackend(chain, settings, ConversationStore(":memory:"), max_questions=limit)
+    return ss.backend
+
+
+BACKEND = get_backend()
+
+
+# ---------------------------------------------------------------- backend helpers
 @st.cache_data(ttl=10, show_spinner=False)
+def _http_health(url: str) -> dict | None:
+    return HttpBackend(url).health()
+
+
 def api_health() -> dict | None:
-    try:
-        return httpx.get(f"{API}/health", timeout=3).json()
-    except (httpx.HTTPError, ValueError):
-        return None
+    return BACKEND.health() if BACKEND.embedded else _http_health(API)
+
+
+api_health.clear = _http_health.clear
 
 
 MANIFEST = Path(__file__).resolve().parents[1] / "data" / "sources.yaml"
@@ -67,35 +115,22 @@ AVATAR = {
 
 
 @st.cache_data(ttl=300, show_spinner=False)
+def _http_sources(url: str) -> list[dict]:
+    sources = HttpBackend(url).sources()
+    if sources is None and MANIFEST.exists():  # API down: still show the documents from the local manifest
+        docs = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))["documents"]
+        return [{**d, "passages": 0} for d in docs]
+    return sources or []
+
+
 def api_sources() -> list[dict]:
-    try:
-        return httpx.get(f"{API}/sources", timeout=5).json()
-    except (httpx.HTTPError, ValueError):
-        if MANIFEST.exists():  # API down: still show the documents from the local manifest
-            docs = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))["documents"]
-            return [{**d, "passages": 0} for d in docs]
-        return []
-
-
-def api_get(path: str):
-    try:
-        r = httpx.get(f"{API}{path}", timeout=10)
-        return r.json() if r.status_code == 200 else None
-    except (httpx.HTTPError, ValueError):
-        return None
-
-
-def api_delete(path: str) -> None:
-    try:
-        httpx.delete(f"{API}{path}", timeout=10)
-    except httpx.HTTPError:
-        pass
+    return BACKEND.sources() if BACKEND.embedded else _http_sources(API)
 
 
 def load_conversation(cid: str | None) -> None:
     ss.messages = []
     if cid:
-        data = api_get(f"/conversations/{cid}")
+        data = BACKEND.conversation(cid)
         if data:
             ss.messages = [
                 {"role": m["role"], "content": m["content"], **(m.get("meta") or {})} for m in data["messages"]
@@ -230,26 +265,23 @@ def ask(question: str) -> None:
         final = None
         status.caption(f"⏳ {t('thinking')}")
         try:
-            payload = {"message": question, "conversation_id": ss.conversation_id, "language": ss.ui_lang}
-            with httpx.stream("POST", f"{API}/chat/stream", json=payload, timeout=httpx.Timeout(240, connect=5)) as r:
-                if r.status_code != 200:
-                    r.read()
-                    raise RuntimeError(r.json().get("detail", r.text))
-                for line in r.iter_lines():
-                    if not line:
-                        continue
-                    ev = json.loads(line)
-                    if ev["type"] == "conversation":
-                        ss.conversation_id = ev["conversation_id"]
+            for ev in BACKEND.stream(question, ss.conversation_id, ss.ui_lang):
+                if ev["type"] == "conversation":
+                    ss.conversation_id = ev["conversation_id"]
+                    if not BACKEND.embedded:  # the URL reloads the conversation; in-memory ones die with the session
                         st.query_params["c"] = ss.conversation_id
-                    elif ev["type"] == "status":
-                        stage = {"generating": "writing", "verifying": "verifying"}.get(ev["stage"], "thinking")
-                        status.caption(f"⏳ {t(stage)}")
-                    # "token" events are the unverified draft: not shown, the checked answer comes with "done"
-                    elif ev["type"] == "done":
-                        final = ev["answer"]
-        except (httpx.HTTPError, RuntimeError) as exc:
-            final = {"answer": f"{t('api_down')} {API} ({exc})", "status": "error", "citations": []}
+                elif ev["type"] == "status":
+                    stage = {"generating": "writing", "verifying": "verifying"}.get(ev["stage"], "thinking")
+                    status.caption(f"⏳ {t(stage)}")
+                # "token" events are the unverified draft: not shown, the checked answer comes with "done"
+                elif ev["type"] == "done":
+                    final = ev["answer"]
+            if final is None:
+                raise BackendError("no answer")
+        except BackendError as exc:
+            text = t("limit") if str(exc) == "limit" else (
+                t("llm_down") if BACKEND.embedded else f"{t('api_down')} {API} ({exc})")
+            final = {"answer": text, "status": "error", "citations": []}
         status.empty()
         msg = {"role": "assistant", "content": final["answer"], **{k: v for k, v in final.items() if k != "answer"}}
         render_answer_body(msg)
@@ -358,7 +390,10 @@ def page_home() -> None:
         )
         st.markdown(f'<div class="mb-sources">{chips}</div>', unsafe_allow_html=True)
 
-        items = "".join(f"<li>{x}</li>" for x in t("why_items"))
+        why = list(t("why_items"))
+        if EMBEDDED:  # the public demo does not run on the visitor's computer
+            why[-1] = t("why_private_cloud")
+        items = "".join(f"<li>{x}</li>" for x in why)
         st.markdown(
             f'<div class="mb-section-title"{direction}><h3>{t("why")}</h3></div>'
             f'<div class="mb-why"{direction}><ul>{items}</ul></div>'
@@ -384,7 +419,7 @@ def page_resources() -> None:
                 unsafe_allow_html=True)
     sources = api_sources()
     if not sources:
-        st.warning(f"{t('api_down')} {API}")
+        st.warning(f"{t('api_down')} {BACKEND.label}")
         return
     flags = {"ar": "العربية", "fr": "Français", "en": "English"}
     cols = st.columns(2)
@@ -404,9 +439,9 @@ def page_resources() -> None:
 
 def page_history() -> None:
     st.markdown(f'<h2{direction}>{t("hist_title")}</h2>', unsafe_allow_html=True)
-    conversations = api_get("/conversations?limit=100")
+    conversations = BACKEND.conversations(100)
     if conversations is None:
-        st.warning(f"{t('api_down')} {API}")
+        st.warning(f"{t('api_down')} {BACKEND.label}")
         return
     if not conversations:
         st.info(t("hist_empty"))
@@ -421,12 +456,12 @@ def page_history() -> None:
                 ss.page = "home"
                 st.rerun()
             if c.button(t("delete"), key=f"del_{conv['id']}", type="tertiary"):
-                api_delete(f"/conversations/{conv['id']}")
+                BACKEND.delete(conv["id"])
                 if conv["id"] == ss.conversation_id:
                     load_conversation(None)
                 st.rerun()
     if st.button(t("clear_all"), icon=":material/delete:"):
-        api_delete("/conversations")
+        BACKEND.delete()
         load_conversation(None)
         st.rerun()
 
@@ -448,14 +483,15 @@ def page_settings() -> None:
     c3.metric("LLM", "✅" if h["llm_ready"] else "❌")
     st.subheader(t("models"))
     st.markdown(
-        f"- Embeddings: `{h['embedding_model']}`\n- Reranker: `{h['reranker']}`\n- LLM (Ollama): `{h['llm']}`"
+        f"- Embeddings: `{h['embedding_model']}`\n- Reranker: `{h['reranker']}`\n"
+        f"- LLM ({h.get('provider', 'ollama').capitalize()}): `{h['llm']}`"
     )
     if h.get("load_error"):
         st.error(h["load_error"])
-    if not h["llm_ready"]:
+    if not h["llm_ready"] and not BACKEND.embedded:
         st.code(f"ollama pull {h['llm']}", language="bash")
     st.subheader(t("privacy"))
-    st.write(t("privacy_text"))
+    st.write(t("privacy_cloud") if BACKEND.embedded else t("privacy_text"))
 
 
 {"home": page_home, "resources": page_resources, "history": page_history, "settings": page_settings}[ss.page]()
