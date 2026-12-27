@@ -46,6 +46,10 @@ class EmbeddingConfig(BaseModel):
     passage_prefix: str = ""
     device: str = "auto"
     batch_size: int = 32
+    # sentence-transformers (PyTorch, GPU if any) | onnx (8-bit ONNX export, CPU only: the public deployment)
+    backend: str = "sentence-transformers"
+    onnx_repo: str = "Xenova/bge-m3"
+    onnx_file: str = "onnx/model_int8.onnx"
 
 
 class RerankerConfig(BaseModel):
@@ -53,6 +57,9 @@ class RerankerConfig(BaseModel):
     model: str
     device: str = "auto"
     max_length: int = 512
+    backend: str = "sentence-transformers"  # or onnx, as for the embeddings
+    onnx_repo: str = "onnx-community/bge-reranker-v2-m3-ONNX"
+    onnx_file: str = "onnx/model_int8.onnx"
 
 
 class RetrievalConfig(BaseModel):
@@ -70,8 +77,14 @@ class RetrievalConfig(BaseModel):
 
 
 class LLMConfig(BaseModel):
+    # ollama (local) | gemini | groq | openai (any OpenAI-compatible API at base_url): hosted, for the public demo
+    provider: str = "ollama"
     base_url: str = "http://localhost:11434"
     model: str
+    fallback_models: list[str] = []  # hosted: tried in order when the model above hits its rate limit
+    api_key_env: str = "GEMINI_API_KEY"  # hosted: name of the environment variable holding the key
+    reasoning_effort: str | None = None  # hosted reasoning models: thinking for the answer (it counts against limits)
+    short_reasoning_effort: str | None = None  # for the short calls with their own token cap (rewrite, translate, verify)
     temperature: float = 0.1
     num_ctx: int = 4096
     max_tokens: int = 600

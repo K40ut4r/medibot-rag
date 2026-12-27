@@ -1,0 +1,72 @@
+# Public deployment (Streamlit Community Cloud): CPU only, ~2.7 GB of memory, no Ollama.
+# Same documents, same models in 8-bit ONNX form, and a hosted language model (Google Gemini).
+# Selected with MEDIBOT_CONFIG=configs/cloud.yaml (frontend/streamlit_app.py does it when MEDIBOT_MODE=embedded).
+# Everything else is identical to configs/settings.yaml.
+
+paths:
+  manifest: data/sources.yaml
+  raw_dir: data/raw
+  processed_dir: data/processed
+  index_dir: artifacts/vector_store
+  database: data/medibot.db
+  evaluation_dir: data/evaluation
+  reports_dir: reports
+
+ingestion:
+  chunk_size: 900          # characters; chunks never cross a page boundary
+  chunk_overlap: 150
+  min_chunk_chars: 80      # drop fragments shorter than this
+  header_footer_ratio: 0.5 # a line repeated on more than this share of pages is a header/footer
+
+embeddings:
+  # Chosen with scripts/benchmark_retrieval.py (see docs/evaluation.md).
+  model: BAAI/bge-m3
+  query_prefix: ""
+  passage_prefix: ""
+  # One short query embeds in ~135 ms on CPU, which leaves the 6 GB GPU to the LLM
+  # and the reranker. scripts/build_index.py still uses the GPU when there is one.
+  device: cpu
+  batch_size: 8
+  backend: onnx           # 8-bit export of the same model (src/medibot/retrieval/onnx_models.py)
+  onnx_repo: Xenova/bge-m3
+  onnx_file: onnx/model_int8.onnx
+
+reranker:
+  enabled: true
+  model: BAAI/bge-reranker-v2-m3
+  device: cpu
+  max_length: 384          # passages are ~900 characters: 384 tokens cover almost all of them
+  backend: onnx
+  onnx_repo: onnx-community/bge-reranker-v2-m3-ONNX
+  onnx_file: onnx/model_int8.onnx
+
+retrieval:
+  candidates: 12           # dense results passed to the reranker (20 locally: on 2 CPU cores the reranker is the slow part)
+  lexical_candidates: 6    # BM25 results added (10 locally). Chosen on the 97 questions: docs/evaluation.md, "Public demo"
+  top_n: 4                 # passages given to the LLM
+  min_score: 0.08          # below this the reranker says "not evidence" (tuned: scripts/tune_retrieval.py, docs/evaluation.md)
+  relative_min: 0.3        # ...and a passage must score at least 30% of the best passage
+  professional_weight: 0.9 # prefer documents written for the public when scores are close
+  translate_queries: true   # FR/AR questions are also searched in English (one short LLM call)
+  meta_section_weight: 0.6 # ... and content over sections about the document (scope, methods)
+  max_per_document: 3
+
+answer:
+  verify: true             # second LLM pass: drop statements their cited source does not support
+
+llm:
+  provider: gemini         # Google Gemini API (OpenAI-compatible endpoint); key read from the GEMINI_API_KEY secret
+  model: gemini-3.5-flash-lite
+  fallback_models: [gemini-3.5-flash, gemini-3.1-flash-lite]  # used when a model hits its free-plan limit
+  api_key_env: GEMINI_API_KEY
+  # "low": a little thinking. With "minimal" (none) it refused 14 of 81 answerable questions (local: 4),
+  # 6 of them wrongly. Thinking shares max_tokens with the answer, so the cap leaves room for both.
+  reasoning_effort: low
+  short_reasoning_effort: minimal  # rewrite, translation and verification have small token caps
+  temperature: 0.1
+  num_ctx: 4096
+  max_tokens: 1200
+  timeout_s: 30             # seconds without a reply before trying the next model (overloaded at times)
+
+memory:
+  history_turns: 3         # previous exchanges used to understand follow-up questions
