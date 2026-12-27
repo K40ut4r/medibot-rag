@@ -8,6 +8,15 @@ recognises emergencies and gives Moroccan emergency numbers (141 / 15 / 112).
 Everything runs **locally**: a small LLM through Ollama, local embedding models,
 and SQLite.
 
+**🌐 Live demo: [medibot-rag-k.streamlit.app](https://medibot-rag-k.streamlit.app/)**.
+The public demo runs on Streamlit Community Cloud without a GPU: the same documents
+and retrieval models (8-bit ONNX), with Google's Gemini API writing the answers.
+Your question and the matching passages are therefore sent to Google, so don't type
+anything that identifies you. It answers a little fewer questions than the local
+setup and takes about twice as long ([docs/deployment.md](docs/deployment.md),
+[evaluation §5d](docs/evaluation.md)). After 12 hours without visitors it sleeps, and
+the next visit takes a few minutes to start.
+
 > ⚠️ Student project (ISMAGI, AI Engineering). It provides general information. It is
 > **not** a medical device and **not** a substitute for professional medical advice.
 
